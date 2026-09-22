@@ -1,6 +1,7 @@
 package com.nexpay.auth_service.security;
 
 import java.util.Date;
+import java.util.UUID;
 
 import javax.crypto.SecretKey;
 
@@ -40,5 +41,47 @@ public class JwtService {
                 .expiration(expirationDate)
                 .signWith(secretKey)
                 .compact();
+    }
+
+    public UUID extractUserId(String token) {
+
+        String subject = Jwts.parser()
+                .verifyWith(secretKey)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .getSubject();
+
+        return UUID.fromString(subject);
+    }
+
+    public String extractEmail(String token) {
+
+    return Jwts.parser()
+            .verifyWith(secretKey)
+            .build()
+            .parseSignedClaims(token)
+            .getPayload()
+            .get("email", String.class);
+}
+
+    public boolean isTokenValid(String token, User user) {
+
+        UUID userId = extractUserId(token);
+
+        return userId.equals(user.getId())
+                && !isTokenExpired(token);
+    }
+
+    private boolean isTokenExpired(String token) {
+
+        Date expirationDate = Jwts.parser()
+                .verifyWith(secretKey)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .getExpiration();
+
+        return expirationDate.before(new Date());
     }
 }
