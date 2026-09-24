@@ -1,9 +1,9 @@
 package com.nexpay.auth_service.auth.service;
 
-import java.util.UUID;
-
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import com.nexpay.auth_service.auth.dto.AuthResponse;
 import com.nexpay.auth_service.auth.dto.ChangePasswordRequest;
@@ -16,6 +16,7 @@ import com.nexpay.auth_service.security.JwtService;
 import com.nexpay.auth_service.user.mapper.UserMapper;
 import com.nexpay.auth_service.user.model.User;
 import com.nexpay.auth_service.user.repository.UserRepository;
+import com.nexpay.auth_service.security.CustomUserDetails;
 
 import lombok.RequiredArgsConstructor;
 
@@ -39,11 +40,9 @@ public class AuthService implements InterfaceAuthService {
             throw new IllegalArgumentException("Email já cadastrado");
         }
 
-        String encodedPassword =
-                passwordEncoder.encode(request.password());
+        String encodedPassword = passwordEncoder.encode(request.password());
 
-        User user =
-                userMapper.toEntity(request, encodedPassword);
+        User user = userMapper.toEntity(request, encodedPassword);
 
         userRepository.save(user);
 
@@ -51,48 +50,64 @@ public class AuthService implements InterfaceAuthService {
 
         return new AuthResponse(
                 token,
-                "Bearer"
-        );
+                "Bearer");
     }
 
     @Override
-public AuthResponse login(LoginRequest request) {
+    public AuthResponse login(LoginRequest request) {
 
-    User user = userRepository
-            .findByEmailIgnoreCase(request.email())
-            .orElseThrow(() ->
-                    new IllegalArgumentException("Email ou senha inválidos"));
+        User user = userRepository
+                .findByEmailIgnoreCase(request.email())
+                .orElseThrow(() -> new IllegalArgumentException("Email ou senha inválidos"));
 
-    if (!user.getActive()) {
-        throw new IllegalArgumentException("Usuário está inativo");
+        if (!user.getActive()) {
+            throw new IllegalArgumentException("Usuário está inativo");
+        }
+
+        if (!passwordEncoder.matches(
+                request.password(),
+                user.getPassword())) {
+
+            throw new IllegalArgumentException("Email ou senha inválidos");
+        }
+
+        user.registerLogin();
+
+        userRepository.save(user);
+
+        String token = jwtService.generateToken(user);
+
+        return new AuthResponse(
+                token,
+                "Bearer");
     }
-
-    if (!passwordEncoder.matches(
-            request.password(),
-            user.getPassword())) {
-
-        throw new IllegalArgumentException("Email ou senha inválidos");
-    }
-
-    user.registerLogin();
-
-    userRepository.save(user);
-
-    String token = jwtService.generateToken(user);
-
-    return new AuthResponse(
-            token,
-            "Bearer"
-    );
-}
 
     @Override
     public MessageResponse changePassword(
-            UUID userId,
             ChangePasswordRequest request) {
 
-        throw new UnsupportedOperationException(
-                "Unimplemented method 'changePassword'");
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
+
+        User user = userDetails.getUser();
+
+        if (!passwordEncoder.matches(
+                request.currentPassword(),
+                user.getPassword())) {
+
+            throw new IllegalArgumentException(
+                    "Senha atual inválida");
+        }
+
+        String encodedPassword = passwordEncoder.encode(request.newPassword());
+
+        user.changePassword(encodedPassword);
+
+        userRepository.save(user);
+
+        return new MessageResponse(
+        "Senha alterada com sucesso");
     }
 
     @Override

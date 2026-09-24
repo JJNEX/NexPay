@@ -75,6 +75,10 @@ public void registerLogin() {
     this.lastLogin = LocalDateTime.now();
 }
 
+public void changePassword(String encodedPassword) {
+    this.password = encodedPassword;
+}
+
 public void updateProfile(String name, String email) {
     this.name = name;
     this.email = email;

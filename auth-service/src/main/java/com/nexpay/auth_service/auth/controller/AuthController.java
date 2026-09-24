@@ -44,13 +44,12 @@ public class AuthController {
         return ResponseEntity.ok(response);
     }
 
-    @PutMapping("/change-password/{userId}")
+    @PutMapping("/change-password")
     public ResponseEntity<MessageResponse> changePassword(
-            @PathVariable UUID userId,
             @RequestBody ChangePasswordRequest request) {
 
         MessageResponse response =
-                authService.changePassword(userId, request);
+                authService.changePassword(request);
 
         return ResponseEntity.ok(response);
     }

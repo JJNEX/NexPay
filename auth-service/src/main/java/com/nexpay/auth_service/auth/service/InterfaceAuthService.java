@@ -8,7 +8,6 @@ import com.nexpay.auth_service.auth.dto.RegisterRequest;
 import com.nexpay.auth_service.auth.dto.ResetPasswordRequest;
 import com.nexpay.auth_service.auth.dto.MessageResponse;
 
-import java.util.UUID;
 
 public interface InterfaceAuthService {
 
@@ -17,7 +16,6 @@ public interface InterfaceAuthService {
     AuthResponse login(LoginRequest request);
 
     MessageResponse changePassword(
-            UUID userId,
             ChangePasswordRequest request);
 
     MessageResponse requestPasswordRecovery(
