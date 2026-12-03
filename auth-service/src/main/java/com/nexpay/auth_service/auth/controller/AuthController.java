@@ -1,7 +1,5 @@
 package com.nexpay.auth_service.auth.controller;
 
-import java.util.UUID;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,6 +13,7 @@ import com.nexpay.auth_service.auth.dto.RegisterRequest;
 import com.nexpay.auth_service.auth.dto.ResetPasswordRequest;
 import com.nexpay.auth_service.auth.service.InterfaceAuthService;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -26,7 +25,7 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> register(
-            @RequestBody RegisterRequest request) {
+           @Valid @RequestBody RegisterRequest request) {
 
         AuthResponse response = authService.register(request);
 
@@ -37,7 +36,7 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(
-            @RequestBody LoginRequest request) {
+           @Valid @RequestBody LoginRequest request) {
 
         AuthResponse response = authService.login(request);
 
@@ -46,7 +45,7 @@ public class AuthController {
 
     @PutMapping("/change-password")
     public ResponseEntity<MessageResponse> changePassword(
-            @RequestBody ChangePasswordRequest request) {
+        @Valid @RequestBody ChangePasswordRequest request) {
 
         MessageResponse response =
                 authService.changePassword(request);
@@ -56,7 +55,7 @@ public class AuthController {
 
     @PostMapping("/forgot-password")
     public ResponseEntity<MessageResponse> requestPasswordRecovery(
-            @RequestBody ForgotPasswordRequest request) {
+            @Valid @RequestBody ForgotPasswordRequest request) {
 
         MessageResponse response =
                 authService.requestPasswordRecovery(request);
@@ -66,7 +65,7 @@ public class AuthController {
 
     @PostMapping("/reset-password")
     public ResponseEntity<MessageResponse> resetPassword(
-            @RequestBody ResetPasswordRequest request) {
+           @Valid @RequestBody ResetPasswordRequest request) {
 
         MessageResponse response =
                 authService.resetPassword(request);

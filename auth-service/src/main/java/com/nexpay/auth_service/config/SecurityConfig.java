@@ -32,7 +32,8 @@ public class SecurityConfig {
                                 "/auth/register",
                                 "/auth/login",
                                 "/auth/forgot-password",
-                                "/auth/reset-password"
+                                "/auth/reset-password",
+                                "/error"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )
