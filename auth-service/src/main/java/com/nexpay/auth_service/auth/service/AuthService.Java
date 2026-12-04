@@ -12,6 +12,10 @@ import com.nexpay.auth_service.auth.dto.LoginRequest;
 import com.nexpay.auth_service.auth.dto.MessageResponse;
 import com.nexpay.auth_service.auth.dto.RegisterRequest;
 import com.nexpay.auth_service.auth.dto.ResetPasswordRequest;
+import com.nexpay.auth_service.exception.custom.CpfAlreadyExistsException;
+import com.nexpay.auth_service.exception.custom.EmailAlreadyExistsException;
+import com.nexpay.auth_service.exception.custom.InactiveUserException;
+import com.nexpay.auth_service.exception.custom.InvalidCredentialsException;
 import com.nexpay.auth_service.security.JwtService;
 import com.nexpay.auth_service.user.mapper.UserMapper;
 import com.nexpay.auth_service.user.model.User;
@@ -33,11 +37,11 @@ public class AuthService implements InterfaceAuthService {
     public AuthResponse register(RegisterRequest request) {
 
         if (userRepository.existsByCpf(request.cpf())) {
-            throw new IllegalArgumentException("CPF já cadastrado");
+            throw new CpfAlreadyExistsException("CPF já cadastrado");
         }
 
         if (userRepository.existsByEmailIgnoreCase(request.email())) {
-            throw new IllegalArgumentException("Email já cadastrado");
+            throw new EmailAlreadyExistsException("E-mail já cadastrado");
         }
 
         String encodedPassword = passwordEncoder.encode(request.password());
@@ -58,17 +62,17 @@ public class AuthService implements InterfaceAuthService {
 
         User user = userRepository
                 .findByEmailIgnoreCase(request.email())
-                .orElseThrow(() -> new IllegalArgumentException("Email ou senha inválidos"));
+                .orElseThrow(() -> new InvalidCredentialsException("E-mail ou senha inválidos"));
 
         if (!user.getActive()) {
-            throw new IllegalArgumentException("Usuário está inativo");
+            throw new InactiveUserException("Usuário está inativo");
         }
 
         if (!passwordEncoder.matches(
                 request.password(),
                 user.getPassword())) {
 
-            throw new IllegalArgumentException("Email ou senha inválidos");
+            throw new InvalidCredentialsException("E-mail ou senha inválidos");
         }
 
         user.registerLogin();
@@ -96,7 +100,7 @@ public class AuthService implements InterfaceAuthService {
                 request.currentPassword(),
                 user.getPassword())) {
 
-            throw new IllegalArgumentException(
+            throw new InvalidCredentialsException(
                     "Senha atual inválida");
         }
 

@@ -6,6 +6,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.nexpay.auth_service.exception.custom.UserNotFoundException;
 import com.nexpay.auth_service.user.dto.UpdateProfileRequest;
 import com.nexpay.auth_service.user.dto.UserResponse;
 import com.nexpay.auth_service.user.mapper.UserMapper;
@@ -37,7 +38,7 @@ public class UserService implements InterfaceUserService {
 
         User user = repository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Usuário não encontrado"));
+                        new UserNotFoundException("Usuário não encontrado"));
 
         return mapper.toResponse(user);
     }
@@ -48,7 +49,7 @@ public class UserService implements InterfaceUserService {
 
         User user = repository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Usuário não encontrado"));
+                        new UserNotFoundException("Usuário não encontrado"));
 
         user.activate();
 
@@ -63,7 +64,7 @@ public class UserService implements InterfaceUserService {
 
         User user = repository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Usuário não encontrado"));
+                        new UserNotFoundException("Usuário não encontrado"));
 
         user.deactivate();
 
@@ -80,7 +81,7 @@ public class UserService implements InterfaceUserService {
 
         User user = repository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Usuário não encontrado"));
+                        new UserNotFoundException("Usuário não encontrado"));
 
         user.updateProfile(
                 request.name(),
