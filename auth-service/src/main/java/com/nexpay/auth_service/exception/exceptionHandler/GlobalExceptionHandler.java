@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -112,6 +113,19 @@ public class GlobalExceptionHandler {
                 request
         );
     }
+
+    @ExceptionHandler(AccessDeniedException.class)
+public ResponseEntity<ApiErrorResponse> handleAccessDenied(
+        AccessDeniedException exception,
+        WebRequest request
+) {
+    return buildErrorResponse(
+            HttpStatus.FORBIDDEN,
+            "ACCESS_DENIED",
+            "Você não possui permissão para acessar este recurso.",
+            request
+    );
+}
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiErrorResponse> handleGenericException(
