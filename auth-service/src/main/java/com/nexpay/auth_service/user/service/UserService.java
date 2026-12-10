@@ -6,6 +6,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.nexpay.auth_service.exception.custom.EmailAlreadyExistsException;
 import com.nexpay.auth_service.exception.custom.UserNotFoundException;
 import com.nexpay.auth_service.user.dto.UpdateProfileRequest;
 import com.nexpay.auth_service.user.dto.UserResponse;
@@ -19,78 +20,76 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class UserService implements InterfaceUserService {
 
-    private final UserRepository repository;
-    private final UserMapper mapper;
+        private final UserRepository repository;
+        private final UserMapper mapper;
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<UserResponse> findAll() {
+        @Override
+        @Transactional(readOnly = true)
+        public List<UserResponse> findAll() {
 
-        return repository.findAll()
-                .stream()
-                .map(mapper::toResponse)
-                .toList();
-    }
+                return repository.findAll()
+                                .stream()
+                                .map(mapper::toResponse)
+                                .toList();
+        }
 
-    @Override
-    @Transactional(readOnly = true)
-    public UserResponse findById(UUID id) {
+        @Override
+        @Transactional(readOnly = true)
+        public UserResponse findById(UUID id) {
 
-        User user = repository.findById(id)
-                .orElseThrow(() ->
-                        new UserNotFoundException("Usuário não encontrado"));
+                User user = repository.findById(id)
+                                .orElseThrow(() -> new UserNotFoundException("Usuário não encontrado"));
 
-        return mapper.toResponse(user);
-    }
+                return mapper.toResponse(user);
+        }
 
-    @Override
-    @Transactional
-    public UserResponse activate(UUID id) {
+        @Override
+        @Transactional
+        public UserResponse activate(UUID id) {
 
-        User user = repository.findById(id)
-                .orElseThrow(() ->
-                        new UserNotFoundException("Usuário não encontrado"));
+                User user = repository.findById(id)
+                                .orElseThrow(() -> new UserNotFoundException("Usuário não encontrado"));
 
-        user.activate();
+                user.activate();
 
-        User saved = repository.save(user);
+                User saved = repository.save(user);
 
-        return mapper.toResponse(saved);
-    }
+                return mapper.toResponse(saved);
+        }
 
-    @Override
-    @Transactional
-    public UserResponse deactivate(UUID id) {
+        @Override
+        @Transactional
+        public UserResponse deactivate(UUID id) {
 
-        User user = repository.findById(id)
-                .orElseThrow(() ->
-                        new UserNotFoundException("Usuário não encontrado"));
+                User user = repository.findById(id)
+                                .orElseThrow(() -> new UserNotFoundException("Usuário não encontrado"));
 
-        user.deactivate();
+                user.deactivate();
 
-        User saved = repository.save(user);
+                User saved = repository.save(user);
 
-        return mapper.toResponse(saved);
-    }
+                return mapper.toResponse(saved);
+        }
 
-    @Override
-    @Transactional
-    public UserResponse update(
-            UUID id,
-            UpdateProfileRequest request) {
+        @Override
+        @Transactional
+        public UserResponse update(
+                        UUID id,
+                        UpdateProfileRequest request) {
 
-        User user = repository.findById(id)
-                .orElseThrow(() ->
-                        new UserNotFoundException("Usuário não encontrado"));
+                User user = repository.findById(id)
+                                .orElseThrow(() -> new UserNotFoundException("Usuário não encontrado"));
 
-        user.updateProfile(
-                request.name(),
-                request.email()
-        );
+                if (repository.existsByEmailIgnoreCaseAndIdNot(request.email(), id)) {
+                        throw new EmailAlreadyExistsException("E-mail já cadastrado");
+                }
 
-        User saved = repository.save(user);
+                user.updateProfile(
+                                request.name(),
+                                request.email());
 
-        return mapper.toResponse(saved);
-    }
+                User saved = repository.save(user);
+
+                return mapper.toResponse(saved);
+        }
 }
-
