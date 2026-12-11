@@ -1,5 +1,5 @@
 
-package com.nexpay.auth_service.exception.exceptionHandler;
+package com.nexpay.auth_service.exception.handler;
 
 import java.time.LocalDateTime;
 import java.util.List;
